@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadHunter — Get More Customers from Google Maps</title>
+<meta name="description" content="LeadHunter optimizes Google Business Profiles for local businesses. Free audit available. WhatsApp +8801942396937">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+.app{min-height:600px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
+.logo-icon{width:28px;height:28px;background:#378ADD;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.nav{display:flex;gap:2px}
+.nav-btn{padding:6px 12px;border-radius:var(--border-radius-md);font-size:13px;background:transparent;border:none;color:var(--color-text-secondary);cursor:pointer;transition:all .15s;white-space:nowrap}
+.nav-btn.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500}
+.nav-btn:hover:not(.active){background:var(--color-background-secondary)}
+.badge-count{display:inline-flex;align-items:center;justify-content:center;background:#E24B4A;color:#fff;font-size:10px;font-weight:500;width:16px;height:16px;border-radius:50%;margin-left:4px}
+.content{padding:20px}
+.section{display:none}
+.section.active{display:block}
+
+/* Metrics */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:500}
+.metric-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.metric-up{color:#1D9E75}
+.metric-down{color:#E24B4A}
+
+/* Cards */
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:500}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+
+/* Search / Lead Finder */
+.search-bar{display:flex;gap:8px;margin-bottom:16px}
+.search-bar input,.search-bar select{flex:1;padding:8px 12px;font-size:13px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.search-bar select{flex:0 0 140px}
+.btn{padding:8px 14px;border-radius:var(--border-radius-md);font-size:13px;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;text-decoration:none}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-primary{background:#185FA5;color:#fff;border-color:#185FA5}
+.btn-primary:hover{background:#0c447c;border-color:#0c447c}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-success{background:#0F6E56;color:#fff;border-color:#0F6E56}
+.btn-success:hover{background:#085041}
+.btn-whatsapp{background:#25D366;color:#fff;border-color:#25D366}
+.btn-whatsapp:hover{background:#128C7E;border-color:#128C7E}
+.btn-email{background:#EA4335;color:#fff;border-color:#EA4335}
+.btn-email:hover{background:#C5221F;border-color:#C5221F}
+
+/* Lead list */
+.lead-list{display:flex;flex-direction:column;gap:8px}
+.lead-item{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.lead-score{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.score-hot{background:#FAECE7;color:#993C1D}
+.score-warm{background:#FAEEDA;color:#854F0B}
+.score-cold{background:#E6F1FB;color:#185FA5}
+.lead-info{flex:1;min-width:0}
+.lead-name{font-size:13px;font-weight:500}
+.lead-meta{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.lead-issues{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.issue-tag{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+.issue-tag.bad{background:#FAECE7;color:#993C1D;border-color:#F5C4B3}
+.lead-actions{display:flex;gap:6px;flex-shrink:0}
+
+/* Score bar */
+.score-bar-wrap{margin-bottom:12px}
+.score-bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.score-bar{height:6px;background:var(--color-background-secondary);border-radius:99px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:99px;transition:width .4s}
+.fill-red{background:#E24B4A}
+.fill-amber{background:#EF9F27}
+.fill-green{background:#1D9E75}
+.fill-blue{background:#378ADD}
+
+/* CRM Pipeline */
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pipeline-col{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px}
+.pipeline-col-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.pipeline-cards{display:flex;flex-direction:column;gap:6px;min-height:80px}
+.pipeline-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px;cursor:pointer}
+.pipeline-card:hover{border-color:var(--color-border-secondary)}
+.pipeline-card-name{font-size:12px;font-weight:500;margin-bottom:4px}
+.pipeline-card-val{font-size:11px;color:var(--color-text-secondary)}
+.pipeline-card-tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:99px;margin-top:4px}
+.tag-restaurant{background:#FAECE7;color:#993C1D}
+.tag-salon{background:#FBEAF0;color:#993556}
+.tag-dental{background:#E6F1FB;color:#185FA5}
+.tag-retail{background:#FAEEDA;color:#854F0B}
+.tag-gym{background:#EAF3DE;color:#3B6D11}
+.add-card-btn{width:100%;padding:6px;font-size:12px;border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-secondary);cursor:pointer;margin-top:6px}
+.add-card-btn:hover{background:var(--color-background-primary)}
+
+/* Outreach */
+.template-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.template-item{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px;cursor:pointer;transition:all .15s}
+.template-item:hover,.template-item.selected{border-color:#185FA5;background:var(--color-background-secondary)}
+.template-item-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.template-title{font-size:13px;font-weight:500}
+.template-stats{font-size:11px;color:var(--color-text-secondary)}
+.template-preview{font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.editor-area{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px;font-size:13px;line-height:1.6;min-height:120px;background:var(--color-background-primary);color:var(--color-text-primary);width:100%;font-family:var(--font-sans);resize:vertical}
+
+/* Distribution */
+.channel-grid{display:flex;flex-direction:column;gap:8px}
+.channel-item{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.channel-icon{width:36px;height:36px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.channel-info{flex:1}
+.channel-name{font-size:13px;font-weight:500}
+.channel-desc{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.channel-meta{display:flex;gap:8px;margin-top:6px}
+.channel-pill{font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.pill-effort-low{background:#EAF3DE;color:#3B6D11;border-color:#C0DD97}
+.pill-effort-med{background:#FAEEDA;color:#854F0B;border-color:#FAC775}
+.pill-effort-high{background:#FAECE7;color:#993C1D;border-color:#F5C4B3}
+.channel-cta{flex-shrink:0}
+
+/* Status badges */
+.status{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;font-weight:500}
+.status-new{background:#E6F1FB;color:#185FA5}
+.status-contacted{background:#FAEEDA;color:#854F0B}
+.status-proposal{background:#EEEDFE;color:#534AB7}
+.status-closed{background:#EAF3DE;color:#3B6D11}
+.status-lost{background:#FAECE7;color:#993C1D}
+
+.section-title{font-size:16px;font-weight:500;margin-bottom:4px}
+.section-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:16px 0}
+.help-text{font-size:12px;color:var(--color-text-secondary);margin-top:4px}
+.flex-row{display:flex;align-items:center;gap:8px}
+.ml-auto{margin-left:auto}
+.toast{position:fixed;bottom:20px;right:20px;background:#185FA5;color:#fff;padding:10px 16px;border-radius:var(--border-radius-md);font-size:13px;opacity:0;transition:opacity .3s;z-index:100;pointer-events:none}
+.toast.show{opacity:1}
+
+/* Checklist */
+.checklist{display:flex;flex-direction:column;gap:6px}
+.check-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:8px 10px;border-radius:var(--border-radius-md);background:var(--color-background-secondary)}
+.check-item i{margin-top:1px;flex-shrink:0}
+.check-item.done{opacity:.6}
+.check-pass{color:#1D9E75}
+.check-fail{color:#E24B4A}
+.check-warn{color:#EF9F27}
+
+/* Analyzer */
+.analyzer-input{display:flex;gap:8px;margin-bottom:16px}
+.analyzer-input input{flex:1;padding:8px 12px;font-size:13px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+
+/* Contact section */
+.contact-form{display:flex;flex-direction:column;gap:12px;max-width:600px}
+.contact-form input,.contact-form textarea,.contact-form select{padding:10px 12px;font-size:13px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);width:100%}
+.contact-form textarea{min-height:100px;resize:vertical}
+.contact-form label{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:2px;display:block}
+.contact-form .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.contact-form .field{display:flex;flex-direction:column}
+.contact-form button{align-self:flex-start}
+.contact-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.contact-card{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:14px;text-align:center;cursor:pointer;transition:all .15s;text-decoration:none;color:inherit}
+.contact-card:hover{border-color:var(--color-border-secondary);background:var(--color-background-primary)}
+.contact-card-icon{font-size:28px;margin-bottom:8px}
+.contact-card-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.contact-card-desc{font-size:11px;color:var(--color-text-secondary)}
+
+/* Modal */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:200}
+.modal-overlay.show{display:flex}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:20px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;border:0.5px solid var(--color-border-tertiary)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.modal-title{font-size:16px;font-weight:500}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--color-text-secondary)}
+.modal-body{font-size:13px;line-height:1.6}
+
+/* Send actions bar */
+.send-bar{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.send-bar .btn{flex:1;justify-content:center;min-width:120px}
+
+/* Hero CTA */
+.hero-cta{background:linear-gradient(135deg,#185FA5,#0c447c);color:#fff;border-radius:var(--border-radius-lg);padding:20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hero-cta-text{flex:1}
+.hero-cta-title{font-size:18px;font-weight:500;margin-bottom:4px}
+.hero-cta-sub{font-size:13px;opacity:0.9}
+.hero-cta-actions{display:flex;gap:8px;flex-shrink:0}
+.hero-cta .btn{background:#fff;color:#185FA5;border:none}
+.hero-cta .btn:hover{background:#f0f5fa}
+
+/* Responsive */
+@media(max-width:900px){
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .pipeline{grid-template-columns:repeat(2,1fr)}
+  .row2{grid-template-columns:1fr}
+  .contact-quick{grid-template-columns:1fr}
+  .hero-cta{flex-direction:column;align-items:flex-start}
+  .nav{flex-wrap:wrap}
+}
+@media(max-width:600px){
+  .metrics{grid-template-columns:1fr}
+  .pipeline{grid-template-columns:1fr}
+  .contact-form .form-row{grid-template-columns:1fr}
+  .send-bar .btn{flex:none;width:100%}
+  .topbar{flex-direction:column;align-items:flex-start;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+<h2 class="sr-only">LeadHunter — local business optimization service platform with lead finder, CRM pipeline, outreach templates, and distribution channels</h2>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">LH</div>
+    LeadHunter
+  </div>
+  <nav class="nav" role="navigation" aria-label="Main sections">
+    <button class="nav-btn active" onclick="showSection('leads')" aria-current="page">Leads</button>
+    <button class="nav-btn" onclick="showSection('crm')">Pipeline</button>
+    <button class="nav-btn" onclick="showSection('outreach')">Outreach</button>
+    <button class="nav-btn" onclick="showSection('distribution')">Channels</button>
+    <button class="nav-btn" onclick="showSection('analyzer')">Audit</button>
+    <button class="nav-btn" onclick="showSection('contact')" style="color:#0F6E56;font-weight:600">Contact</button>
+  </nav>
+</div>
+
+<div class="content">
+
+<!-- METRICS ROW (always visible) -->
+<div class="metrics" id="metricsRow">
+  <div class="metric">
+    <div class="metric-label">Leads found</div>
+    <div class="metric-value" id="m-leads">47</div>
+    <div class="metric-sub metric-up"><i class="ti ti-arrow-up" style="font-size:11px"></i> 12 this week</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Contacted</div>
+    <div class="metric-value" id="m-contacted">18</div>
+    <div class="metric-sub metric-up">38% contact rate</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Proposals sent</div>
+    <div class="metric-value" id="m-proposals">6</div>
+    <div class="metric-sub">Avg $350/mo</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Monthly revenue</div>
+    <div class="metric-value" id="m-revenue">$2,100</div>
+    <div class="metric-sub metric-up"><i class="ti ti-arrow-up" style="font-size:11px"></i> 3 active clients</div>
+  </div>
+</div>
+
+<!-- HERO CTA (visible on all sections) -->
+<div class="hero-cta" id="heroCta">
+  <div class="hero-cta-text">
+    <div class="hero-cta-title">Get more calls from Google Maps</div>
+    <div class="hero-cta-sub">We optimize your Google Business Profile. Book a free 5-minute audit.</div>
+  </div>
+  <div class="hero-cta-actions">
+    <a class="btn" href="https://wa.me/8801942396937?text=Hi%20LeadHunter%2C%20I%20want%20a%20free%20Google%20Business%20Profile%20audit" target="_blank">📱 WhatsApp Us</a>
+    <a class="btn" href="#" onclick="showSection('contact');event.preventDefault()" style="background:#0F6E56;color:#fff">📧 Book Audit</a>
+  </div>
+</div>
+
+<!-- LEAD FINDER -->
+<div id="sec-leads" class="section active">
+  <div class="section-title">Find unoptimized businesses</div>
+  <div class="section-sub">Search Google Maps for businesses with weak profiles — missing info, no reviews, bad photos.</div>
+
+  <div class="search-bar">
+    <input type="text" id="searchCity" placeholder="City or area (e.g. Dhaka, Dhanmondi)" value="Dhaka" />
+    <select id="searchCategory">
+      <option>Restaurant</option>
+      <option>Hair salon</option>
+      <option>Dental clinic</option>
+      <option>Retail shop</option>
+      <option>Gym / fitness</option>
+      <option>Law firm</option>
+      <option>Pharmacy</option>
+      <option>Hotel / B&B</option>
+    </select>
+    <button class="btn btn-primary" onclick="runSearch()"><i class="ti ti-search" aria-hidden="true"></i> Find leads</button>
+  </div>
+
+  <div id="leadResults" class="lead-list"></div>
+</div>
+
+<!-- CRM PIPELINE -->
+<div id="sec-crm" class="section">
+  <div class="section-title">Client pipeline</div>
+  <div class="section-sub">Track every lead from first contact to closed deal.</div>
+  <div class="pipeline">
+    <div class="pipeline-col">
+      <div class="pipeline-col-title">New leads <span class="badge-count" style="background:#378ADD">5</span></div>
+      <div class="pipeline-cards" id="col-new">
+        <div class="pipeline-card" onclick="moveCard(this,'contacted')">
+          <div class="pipeline-card-name">Spice Garden BD</div>
+          <div class="pipeline-card-val">Restaurant · Mirpur</div>
+          <div><span class="pipeline-card-tag tag-restaurant">Restaurant</span></div>
+        </div>
+        <div class="pipeline-card" onclick="moveCard(this,'contacted')">
+          <div class="pipeline-card-name">Glow Beauty Salon</div>
+          <div class="pipeline-card-val">Salon · Gulshan</div>
+          <div><span class="pipeline-card-tag tag-salon">Salon</span></div>
+        </div>
+        <div class="pipeline-card" onclick="moveCard(this,'contacted')">
+          <div class="pipeline-card-name">Metro Dental Care</div>
+          <div class="pipeline-card-val">Dental · Uttara</div>
+          <div><span class="pipeline-card-tag tag-dental">Dental</span></div>
+        </div>
+        <div class="pipeline-card" onclick="moveCard(this,'contacted')">
+          <div class="pipeline-card-name">Fab Threads Boutique</div>
+          <div class="pipeline-card-val">Retail · Dhanmondi</div>
+          <div><span class="pipeline-card-tag tag-retail">Retail</span></div>
+        </div>
+        <div class="pipeline-card" onclick="moveCard(this,'contacted')">
+          <div class="pipeline-card-name">IronEdge Gym</div>
+          <div class="pipeline-card-val">Gym · Banani</div>
+          <div><span class="pipeline-card-tag tag-gym">Gym</span></div>
+        </div>
+      </div>
+      <button class="add-card-btn" onclick="addCard('new')"><i class="ti ti-plus" style="font-size:12px"></i> Add lead</button>
+    </div>
+    <div class="pipeline-col">
+      <div class="pipeline-col-title">Contacted <span class="badge-count" style="background:#EF9F27;color:#412402">3</span></div>
+      <div class="pipeline-cards" id="col-contacted">
+        <div class="pipeline-card" onclick="moveCard(this,'proposal')">
+          <div class="pipeline-card-name">Noodle House Dhaka</div>
+          <div class="pipeline-card-val">Restaurant · Banani</div>
+          <div><span class="pipeline-card-tag tag-restaurant">Restaurant</span></div>
+        </div>
+        <div class="pipeline-card" onclick="moveCard(this,'proposal')">
+          <div class="pipeline-card-name">Shine Nail Studio</div>
+          <div class="pipeline-card-val">Salon · Mohakhali</div>
+          <div><span class="pipeline-card-tag tag-salon">Salon</span></div>
+        </div>
+        <div class="pipeline-card" onclick="moveCard(this,'proposal')">
+          <div class="pipeline-card-name">CityMed Clinic</div>
+          <div class="pipeline-card-val">Dental · Wari</div>
+          <div><span class="pipeline-card-tag tag-dental">Dental</span></div>
+        </div>
+      </div>
+      <button class="add-card-btn" onclick="addCard('contacted')"><i class="ti ti-plus" style="font-size:12px"></i> Add</button>
+    </div>
+    <div class="pipeline-col">
+      <div class="pipeline-col-title">Proposal sent <span class="badge-count" style="background:#534AB7">2</span></div>
+      <div class="pipeline-cards" id="col-proposal">
+        <div class="pipeline-card" onclick="moveCard(this,'closed')">
+          <div class="pipeline-card-name">Grand Palace Hotel</div>
+          <div class="pipeline-card-val">Hotel · Motijheel · $450/mo</div>
+          <div><span class="pipeline-card-tag tag-retail">Hotel</span></div>
+        </div>
+        <div class="pipeline-card" onclick="moveCard(this,'closed')">
+          <div class="pipeline-card-name">FitLife Gym Center</div>
+          <div class="pipeline-card-val">Gym · Bashundhara · $300/mo</div>
+          <div><span class="pipeline-card-tag tag-gym">Gym</span></div>
+        </div>
+      </div>
+      <button class="add-card-btn" onclick="addCard('proposal')"><i class="ti ti-plus" style="font-size:12px"></i> Add</button>
+    </div>
+    <div class="pipeline-col">
+      <div class="pipeline-col-title">Closed <span class="badge-count" style="background:#0F6E56">3</span></div>
+      <div class="pipeline-cards" id="col-closed">
+        <div class="pipeline-card">
+          <div class="pipeline-card-name">Bella Vita Restaurant</div>
+          <div class="pipeline-card-val">$350/mo · Active</div>
+          <div><span class="pipeline-card-tag tag-restaurant">Restaurant</span></div>
+        </div>
+        <div class="pipeline-card">
+          <div class="pipeline-card-name">Curves Salon Dhaka</div>
+          <div class="pipeline-card-val">$250/mo · Active</div>
+          <div><span class="pipeline-card-tag tag-salon">Salon</span></div>
+        </div>
+        <div class="pipeline-card">
+          <div class="pipeline-card-name">SmileCare Dental</div>
+          <div class="pipeline-card-val">$500/mo · Active</div>
+          <div><span class="pipeline-card-tag tag-dental">Dental</span></div>
+        </div>
+      </div>
+      <button class="add-card-btn" onclick="addCard('closed')"><i class="ti ti-plus" style="font-size:12px"></i> Add</button>
+    </div>
+  </div>
+  <p class="help-text" style="margin-top:10px"><i class="ti ti-hand-click" style="font-size:12px"></i> Click any card to advance it to the next stage.</p>
+</div>
+
+<!-- OUTREACH -->
+<div id="sec-outreach" class="section">
+  <div class="section-title">Outreach templates</div>
+  <div class="section-sub">Pick a template, personalize it, and send directly via Email or WhatsApp.</div>
+  <div class="row2">
+    <div>
+      <p style="font-size:12px;font-weight:500;margin-bottom:8px;color:var(--color-text-secondary)">Templates</p>
+      <div class="template-list">
+        <div class="template-item selected" onclick="selectTemplate(this,0)">
+          <div class="template-item-header">
+            <span class="template-title">Cold intro — Google profile</span>
+            <span class="template-stats">42% open · 18% reply</span>
+          </div>
+          <div class="template-preview">Hi [Name], I found your business on Google Maps and noticed a few things that may be costing you customers...</div>
+        </div>
+        <div class="template-item" onclick="selectTemplate(this,1)">
+          <div class="template-item-header">
+            <span class="template-title">No photos angle</span>
+            <span class="template-stats">38% open · 22% reply</span>
+          </div>
+          <div class="template-preview">Businesses with 10+ photos on Google get 42% more requests for directions. I checked yours and...</div>
+        </div>
+        <div class="template-item" onclick="selectTemplate(this,2)">
+          <div class="template-item-header">
+            <span class="template-title">Review gap — competitor angle</span>
+            <span class="template-stats">45% open · 15% reply</span>
+          </div>
+          <div class="template-preview">I noticed [Competitor] nearby has 87 reviews and you have 4. Here's what that's costing you each month...</div>
+        </div>
+        <div class="template-item" onclick="selectTemplate(this,3)">
+          <div class="template-item-header">
+            <span class="template-title">Free audit offer</span>
+            <span class="template-stats">51% open · 29% reply</span>
+          </div>
+          <div class="template-preview">I put together a free 5-minute audit of your Google Business Profile. No strings attached — want me to send it?</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p style="font-size:12px;font-weight:500;margin-bottom:8px;color:var(--color-text-secondary)">Edit & send</p>
+      <div style="margin-bottom:8px">
+        <input type="text" id="recipientName" placeholder="Business name" style="width:100%;padding:7px 10px;font-size:13px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);margin-bottom:6px"/>
+        <input type="text" id="recipientPhone" placeholder="WhatsApp number (e.g. 8801942396937)" style="width:100%;padding:7px 10px;font-size:13px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);margin-bottom:6px"/>
+        <input type="email" id="recipientEmail" placeholder="Email address" style="width:100%;padding:7px 10px;font-size:13px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)"/>
+      </div>
+      <textarea class="editor-area" id="msgEditor" placeholder="Select a template to start..."></textarea>
+      <div class="send-bar">
+        <button class="btn btn-sm" onclick="copyMessage()">📋 Copy</button>
+        <button class="btn btn-sm btn-email" onclick="sendEmail()">📧 Send Email</button>
+        <button class="btn btn-sm btn-whatsapp" onclick="sendWhatsApp()">📱 WhatsApp</button>
+        <button class="btn btn-sm btn-primary ml-auto" onclick="markSent()">✓ Mark sent</button>
+      </div>
+      <div style="margin-top:12px;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)">
+        <p style="font-size:12px;font-weight:500;margin-bottom:6px">Sent this week</p>
+        <div class="score-bar-wrap">
+          <div class="score-bar-label"><span>Sent</span><span>12 / 20</span></div>
+          <div class="score-bar"><div class="score-bar-fill fill-blue" style="width:60%"></div></div>
+        </div>
+        <div class="score-bar-wrap">
+          <div class="score-bar-label"><span>Opened</span><span>6</span></div>
+          <div class="score-bar"><div class="score-bar-fill fill-amber" style="width:50%"></div></div>
+        </div>
+        <div class="score-bar-wrap" style="margin-bottom:0">
+          <div class="score-bar-label"><span>Replied</span><span>2</span></div>
+          <div class="score-bar"><div class="score-bar-fill fill-green" style="width:17%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DISTRIBUTION CHANNELS -->
+<div id="sec-distribution" class="section">
+  <div class="section-title">Distribution channels</div>
+  <div class="section-sub">Channels ranked by proven effectiveness for local service businesses.</div>
+  <div class="channel-grid" id="channelGrid"></div>
+</div>
+
+<!-- AUDIT TOOL -->
+<div id="sec-analyzer" class="section">
+  <div class="section-title">Google Business Profile auditor</div>
+  <div class="section-sub">Paste a business name from Google Maps. Get an instant audit of what's missing — and your pitch angle.</div>
+  <div class="analyzer-input">
+    <input type="text" id="auditName" placeholder="Business name (e.g. Spice Garden BD, Mirpur)" />
+    <button class="btn btn-primary" onclick="runAudit()"><i class="ti ti-chart-bar" aria-hidden="true"></i> Run audit</button>
+  </div>
+  <div id="auditResult"></div>
+</div>
+
+<!-- CONTACT SECTION -->
+<div id="sec-contact" class="section">
+  <div class="section-title">Contact LeadHunter</div>
+  <div class="section-sub">Business owner? Get a free Google Business Profile audit. No commitment. We reply within 24 hours.</div>
+
+  <div class="row2">
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title" style="margin-bottom:8px">Book a free audit</div>
+        <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:12px">
+          We specialize in Google Business Profile optimization for local businesses in Bangladesh.<br><br>
+          <strong>What you get:</strong>
+          <ul style="margin:8px 0 0 18px">
+            <li>Free 5-minute profile audit</li>
+            <li>List of quick wins to rank higher</li>
+            <li>Custom quote for optimization</li>
+            <li>48-hour turnaround</li>
+          </ul>
+        </div>
+        <div class="contact-quick" style="margin-top:0">
+          <a class="contact-card btn-whatsapp" href="https://wa.me/8801942396937?text=Hi%20LeadHunter%2C%20I%20want%20a%20free%20Google%20Business%20Profile%20audit" target="_blank">
+            <div class="contact-card-icon">📱</div>
+            <div class="contact-card-title">WhatsApp</div>
+            <div class="contact-card-desc">Fastest response</div>
+          </a>
+          <a class="contact-card btn-email" href="mailto:sakibmeet@outlook.com?subject=Free%20Google%20Business%20Profile%20Audit%20Request">
+            <div class="contact-card-icon">📧</div>
+            <div class="contact-card-title">Email</div>
+            <div class="contact-card-desc">sakibmeet@outlook.com</div>
+          </a>
+          <a class="contact-card" href="tel:01997472977">
+            <div class="contact-card-icon">📞</div>
+            <div class="contact-card-title">Call</div>
+            <div class="contact-card-desc">01997472977</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px">Why work with us?</div>
+        <div class="checklist">
+          <div class="check-item">
+            <span style="color:#1D9E75;font-size:16px;margin-right:6px">✓</span>
+            <div><div style="font-size:13px;font-weight:500">Results in 48 hours</div><div style="font-size:12px;color:var(--color-text-secondary)">Most profiles see ranking improvements within 2 days.</div></div>
+          </div>
+          <div class="check-item">
+            <span style="color:#1D9E75;font-size:16px;margin-right:6px">✓</span>
+            <div><div style="font-size:13px;font-weight:500">No long-term contract</div><div style="font-size:12px;color:var(--color-text-secondary)">Month-to-month. Cancel anytime.</div></div>
+          </div>
+          <div class="check-item">
+            <span style="color:#1D9E75;font-size:16px;margin-right:6px">✓</span>
+            <div><div style="font-size:13px;font-weight:500">Money-back guarantee</div><div style="font-size:12px;color:var(--color-text-secondary)">Not happy in the first 14 days? Full refund.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">Send us a message</div>
+        <form class="contact-form" id="contactForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+          <div class="form-row">
+            <div class="field">
+              <label>Your name *</label>
+              <input type="text" name="name" id="contactName" required placeholder="John Doe" />
+            </div>
+            <div class="field">
+              <label>Business name *</label>
+              <input type="text" name="business" id="contactBusiness" required placeholder="My Restaurant" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Email *</label>
+              <input type="email" name="email" id="contactEmail" required placeholder="you@business.com" />
+            </div>
+            <div class="field">
+              <label>Phone / WhatsApp</label>
+              <input type="tel" name="phone" id="contactPhone" placeholder="+880 1XXX XXXXXX" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Service you need</label>
+            <select name="service" id="contactService">
+              <option>Free Google Business Profile audit</option>
+              <option>Full profile optimization</option>
+              <option>Review generation strategy</option>
+              <option>Local SEO package</option>
+              <option>Website + GBP combo</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Message</label>
+            <textarea name="message" id="contactMessage" placeholder="Tell us about your business and what you're looking for..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top:4px">Send message</button>
+          <p class="help-text" style="margin-top:8px">You can also reach us directly at <a href="mailto:sakibmeet@outlook.com">sakibmeet@outlook.com</a></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end content -->
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Message</div>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+var leads=[
+  {name:"Spice Garden BD",cat:"Restaurant",area:"Mirpur",rating:3.2,reviews:4,photos:2,website:false,hours:false,score:91,issues:["No website","Only 4 reviews","2 photos","Wrong hours"]},
+  {name:"Glow Beauty Salon",cat:"Hair salon",area:"Gulshan",rating:3.8,reviews:11,photos:5,website:true,hours:false,score:74,issues:["Missing hours","5 photos only","No posts"]},
+  {name:"Metro Dental Care",cat:"Dental",area:"Uttara",rating:4.1,reviews:7,photos:3,website:false,hours:true,score:68,issues:["No website","3 photos","No Q&A"]},
+  {name:"Noodle House Dhaka",cat:"Restaurant",area:"Banani",rating:2.9,reviews:2,photos:1,website:false,hours:false,score:95,issues:["1 photo","2 reviews","No website","No hours"]},
+  {name:"Fab Threads Boutique",cat:"Retail",area:"Dhanmondi",rating:4.3,reviews:19,photos:8,website:false,hours:true,score:52,issues:["No website","No posts"]},
+  {name:"IronEdge Gym",cat:"Gym",area:"Banani",rating:3.5,reviews:6,photos:4,website:false,hours:false,score:83,issues:["No website","Missing hours","4 photos"]}
+];
+
+var templates=[
+  "Hi [Business Name],\n\nI was searching for [category] in [area] on Google Maps and came across your listing.\n\nI noticed a few things that might be quietly costing you new customers every week — including missing business hours and fewer than 5 photos (Google says listings with 10+ photos get 42% more direction requests).\n\nI help local businesses fix and fully optimize their Google Business Profile. It typically takes 48 hours and results in more calls and walk-ins.\n\nWould you be open to a free 5-minute audit? No commitment.\n\nBest,\nLeadHunter Team",
+  "Hi [Business Name],\n\nQuick question — did you know businesses with 10+ Google photos get 42% more direction requests than those with fewer?\n\nI just checked your listing and counted [X] photos. That gap is likely costing you foot traffic every single week.\n\nI specialize in Google Business Profile optimization for [category] in Dhaka. I can have your profile fully set up — photos, posts, Q&A, review strategy — within 48 hours.\n\nWant me to show you exactly what's missing? It's free.\n\nLeadHunter Team",
+  "Hi [Business Name],\n\nI was doing research on [category] businesses in [area] and noticed something worth flagging:\n\nYour nearby competitor has 87 Google reviews. You have [X]. On Google Maps, the business with more (and better) reviews almost always wins the click.\n\nI help businesses like yours close that gap fast — through profile optimization, review generation strategy, and local SEO. Most clients see results within 30 days.\n\nCan I send you a quick comparison of your profile vs your top competitor?\n\nLeadHunter Team",
+  "Hi [Business Name],\n\nI put together a free Google Business Profile audit for your listing — no strings attached.\n\nHere's what I found:\n✗ [Missing item 1]\n✗ [Missing item 2]\n✗ [Missing item 3]\n\nThese are quick wins that could meaningfully increase your Google visibility.\n\nWant me to send the full audit PDF? Takes me 2 minutes and costs you nothing.\n\nLeadHunter Team"
+];
+
+var channels=[
+  {icon:"ti-users",bg:"#E6F1FB",color:"#185FA5",name:"Cold outreach (WhatsApp / email)",desc:"Direct message business owners found on Google Maps. Highest conversion for local service sales.",effort:"Low",time:"Day 1",roi:"High",action:"Start outreach"},
+  {icon:"ti-brand-facebook",bg:"#EEEDFE",color:"#534AB7",name:"Facebook local groups",desc:"Post value-add content in Dhaka business groups. Drives inbound leads without cold messaging.",effort:"Low",time:"Week 1",roi:"Medium",action:"Find groups"},
+  {icon:"ti-video",bg:"#FAECE7",color:"#993C1D",name:"Short-form video (TikTok / Reels)",desc:"Show before/after Google profile transformations. Viral potential — one video can generate 50+ DMs.",effort:"Medium",time:"Week 2",roi:"High",action:"Plan content"},
+  {icon:"ti-file-text",bg:"#EAF3DE",color:"#3B6D11",name:"SEO content (blog / LinkedIn)",desc:"Write guides like 'How to rank on Google Maps in Dhaka'. Drives long-term inbound leads.",effort:"Medium",time:"Month 1",roi:"Medium",action:"Start writing"},
+  {icon:"ti-star",bg:"#FAEEDA",color:"#854F0B",name:"Referral program",desc:"Give existing clients a discount for referring other business owners. Word-of-mouth scales fast.",effort:"Low",time:"Month 1",roi:"Very high",action:"Set up"},
+  {icon:"ti-building-store",bg:"#FBEAF0",color:"#993556",name:"Local business events / meetups",desc:"Attend chamber of commerce events. One conversation can lead to 3+ referrals.",effort:"High",time:"Month 2",roi:"Medium",action:"Find events"},
+  {icon:"ti-mail",bg:"#E1F5EE",color:"#0F6E56",name:"Email newsletter to leads",desc:"Send weekly tips on Google ranking to your cold list. Keeps you top-of-mind until they're ready.",effort:"Medium",time:"Month 1",roi:"Medium",action:"Build list"}
+];
+
+// ===== NAVIGATION =====
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  var btn = event && event.target && event.target.closest ? event.target.closest('.nav-btn') : null;
+  if(btn) btn.classList.add('active');
+  else {
+    var btns = document.querySelectorAll('.nav-btn');
+    for(var i=0;i<btns.length;i++){
+      if(btns[i].getAttribute('onclick') && btns[i].getAttribute('onclick').includes("'"+id+"'")){
+        btns[i].classList.add('active');
+        break;
+      }
+    }
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ===== LEAD FINDER =====
+function scoreColor(s){return s>=80?'score-hot':s>=60?'score-warm':'score-cold';}
+
+function runSearch(){
+  var city=document.getElementById('searchCity').value||'Dhaka';
+  var cat=document.getElementById('searchCategory').value;
+  var r=document.getElementById('leadResults');
+  r.innerHTML='<p style="font-size:13px;color:var(--color-text-secondary);padding:8px 0">Scanning Google Maps for '+cat+' in '+city+'...</p>';
+  setTimeout(function(){
+    var filtered=leads.filter(function(l){return cat==='Restaurant'?l.cat==='Restaurant':cat==='Hair salon'?l.cat==='Hair salon':cat==='Dental clinic'?l.cat==='Dental':cat==='Retail shop'?l.cat==='Retail':cat==='Gym / fitness'?l.cat==='Gym':true;});
+    if(!filtered.length)filtered=leads;
+    r.innerHTML=filtered.map(function(l){
+      return '<div class="lead-item">'
+        +'<div class="lead-score '+scoreColor(l.score)+'">'+l.score+'</div>'
+        +'<div class="lead-info">'
+        +'<div class="lead-name">'+l.name+'</div>'
+        +'<div class="lead-meta">'+l.cat+' · '+l.area+' · ★ '+l.rating+' ('+l.reviews+' reviews)</div>'
+        +'<div class="lead-issues">'+l.issues.map(function(i){return '<span class="issue-tag bad">'+i+'</span>';}).join('')+'</div>'
+        +'</div>'
+        +'<div class="lead-actions">'
+        +'<button class="btn btn-sm" onclick="auditLead(\''+l.name+'\')"><i class="ti ti-chart-bar" aria-hidden="true"></i> Audit</button>'
+        +'<button class="btn btn-sm btn-success" onclick="addTocrm(\''+l.name+'\',\''+l.cat+'\',\''+l.area+'\')"><i class="ti ti-plus" aria-hidden="true"></i> Add to CRM</button>'
+        +'</div>'
+        +'</div>';
+    }).join('');
+    showToast('Found '+filtered.length+' unoptimized businesses');
+  },900);
+}
+
+function addTocrm(name,cat,area){
+  var col=document.getElementById('col-new');
+  var card=document.createElement('div');
+  card.className='pipeline-card';
+  card.onclick=function(){moveCard(this,'contacted');};
+  card.innerHTML='<div class="pipeline-card-name">'+name+'</div><div class="pipeline-card-val">'+cat+' · '+area+'</div>';
+  col.appendChild(card);
+  showToast(name+' added to pipeline');
+  var m=document.getElementById('m-leads');
+  m.textContent=parseInt(m.textContent)+1;
+}
+
+function auditLead(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-analyzer').classList.add('active');
+  document.getElementById('auditName').value=name;
+  runAudit();
+}
+
+// ===== CRM =====
+function moveCard(card,toCol){
+  var col=document.getElementById('col-'+toCol);
+  col.appendChild(card);
+  if(toCol==='closed'){
+    var m=document.getElementById('m-revenue');
+    var cur=parseInt(m.textContent.replace(/\D/g,''));
+    m.textContent='$'+(cur+350).toLocaleString();
+    showToast('Deal closed! Revenue updated.');
+  } else {
+    showToast('Moved to '+toCol.replace('-',' '));
+  }
+}
+
+function addCard(col){
+  var name=prompt('Business name:');
+  if(!name)return;
+  var card=document.createElement('div');
+  card.className='pipeline-card';
+  var cols=['new','contacted','proposal','closed'];
+  var next=cols[Math.min(cols.indexOf(col)+1,3)];
+  card.onclick=function(){moveCard(this,next);};
+  card.innerHTML='<div class="pipeline-card-name">'+name+'</div><div class="pipeline-card-val">New lead</div>';
+  document.getElementById('col-'+col).appendChild(card);
+  showToast(name+' added');
+}
+
+// ===== OUTREACH =====
+var selectedTemplate=0;
+function selectTemplate(el,i){
+  document.querySelectorAll('.template-item').forEach(t=>t.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTemplate=i;
+  document.getElementById('msgEditor').value=templates[i];
+}
+
+function copyMessage(){
+  var msg=document.getElementById('msgEditor').value;
+  if(!msg){showToast('Nothing to copy');return;}
+  navigator.clipboard.writeText(msg).then(function(){
+    showToast('Message copied to clipboard!');
+  }).catch(function(){
+    var ta=document.createElement('textarea');
+    ta.value=msg;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Message copied to clipboard!');
+  });
+}
+
+function sendEmail(){
+  var msg=document.getElementById('msgEditor').value;
+  var email=document.getElementById('recipientEmail').value;
+  var name=document.getElementById('recipientName').value||'Business';
+  if(!msg){showToast('Please write a message first');return;}
+  var subject=encodeURIComponent('Google Business Profile optimization — '+name);
+  var body=encodeURIComponent(msg);
+  var to=email||'';
+  window.open('mailto:'+to+'?subject='+subject+'&body='+body,'_blank');
+  showToast('Email client opened');
+}
+
+function sendWhatsApp(){
+  var msg=document.getElementById('msgEditor').value;
+  var phone=document.getElementById('recipientPhone').value;
+  if(!msg){showToast('Please write a message first');return;}
+  var text=encodeURIComponent(msg);
+  var url=phone?'https://wa.me/'+phone.replace(/\D/g,'')+'?text='+text:'https://wa.me/?text='+text;
+  window.open(url,'_blank');
+  showToast('WhatsApp opened');
+}
+
+function generateMsg(){
+  var name=document.getElementById('recipientName').value||'[Business Name]';
+  var msg=templates[selectedTemplate].replace(/\[Business Name\]/g,name);
+  document.getElementById('msgEditor').value=msg;
+  showToast('Message personalized for '+name);
+}
+
+function markSent(){
+  var name=document.getElementById('recipientName').value;
+  showToast('Message marked as sent'+(name?' to '+name:''));
+  var m=document.getElementById('m-contacted');
+  m.textContent=parseInt(m.textContent)+1;
+}
+
+// ===== DISTRIBUTION =====
+function buildChannels(){
+  var g=document.getElementById('channelGrid');
+  g.innerHTML=channels.map(function(c){
+    var effortClass=c.effort==='Low'?'pill-effort-low':c.effort==='Medium'?'pill-effort-med':'pill-effort-high';
+    return '<div class="channel-item">'
+      +'<div class="channel-icon" style="background:'+c.bg+'"><i class="ti '+c.icon+'" style="color:'+c.color+';font-size:18px" aria-hidden="true"></i></div>'
+      +'<div class="channel-info">'
+      +'<div class="channel-name">'+c.name+'</div>'
+      +'<div class="channel-desc">'+c.desc+'</div>'
+      +'<div class="channel-meta">'
+      +'<span class="channel-pill '+effortClass+'">'+c.effort+' effort</span>'
+      +'<span class="channel-pill">ROI: '+c.roi+'</span>'
+      +'<span class="channel-pill">Start: '+c.time+'</span>'
+      +'</div>'
+      +'</div>'
+      +'<div class="channel-cta"><button class="btn btn-sm" onclick="showToast(\'Action plan: '+c.name+'\')">Plan ↗</button></div>'
+      +'</div>';
+  }).join('');
+}
+
+// ===== AUDIT =====
+var auditTemplates=[
+  {label:"No website linked",icon:"ti-world-off",type:"fail",fix:"Add their website URL to their GBP profile. If they don't have one, offer to build a simple landing page."},
+  {label:"Fewer than 10 photos",icon:"ti-photo-off",type:"fail",fix:"Upload 10-20 high quality photos: exterior, interior, products, team. This alone boosts Map Pack ranking."},
+  {label:"No business hours set",icon:"ti-clock-off",type:"fail",fix:"Add accurate opening hours. Missing hours is one of the top reasons Google suppresses a listing."},
+  {label:"Under 10 reviews",icon:"ti-star-off",type:"fail",fix:"Set up a review request system via WhatsApp. Send existing customers a direct link to leave a review."},
+  {label:"No Google Posts in 30 days",icon:"ti-news-off",type:"warn",fix:"Post weekly: offers, events, product highlights. Google Posts keep the profile fresh and improve visibility."},
+  {label:"No Q&A section populated",icon:"ti-help-off",type:"warn",fix:"Add 5-10 common questions and answer them yourself. This improves CTR and gives Google more context."},
+  {label:"Missing business description",icon:"ti-file-off",type:"warn",fix:"Write a 200-word keyword-rich description covering services, location, and unique selling points."},
+  {label:"No service/menu items listed",icon:"ti-list-off",type:"warn",fix:"Add all services with prices if possible. This appears in search results and drives qualified clicks."}
+];
+
+function runAudit(){
+  var name=document.getElementById('auditName').value.trim();
+  if(!name)return;
+  var r=document.getElementById('auditResult');
+  r.innerHTML='<p style="font-size:13px;color:var(--color-text-secondary);padding:8px 0">Analyzing profile for "'+name+'"...</p>';
+  setTimeout(function(){
+    var issues=auditTemplates.slice().sort(function(){return Math.random()-.5}).slice(0,6);
+    var score=100-issues.reduce(function(a,i){return a+(i.type==='fail'?18:8);},0);
+    score=Math.max(10,Math.min(score,85));
+    var html='<div class="card">'
+      +'<div class="card-header">'
+      +'<div>'
+      +'<div class="card-title">'+name+'</div>'
+      +'<div style="font-size:12px;color:var(--color-text-secondary)">Google Business Profile audit</div>'
+      +'</div>'
+      +'<div style="text-align:right">'
+      +'<div style="font-size:24px;font-weight:500;color:'+(score<50?'#E24B4A':score<70?'#EF9F27':'#1D9E75')+'">'+score+'/100</div>'
+      +'<div style="font-size:11px;color:var(--color-text-secondary)">Profile strength</div>'
+      +'</div>'
+      +'</div>'
+      +'<div class="score-bar" style="margin-bottom:16px"><div class="score-bar-fill '+(score<50?'fill-red':score<70?'fill-amber':'fill-green')+'" style="width:'+score+'%"></div></div>'
+      +'<div class="checklist">'
+      +issues.map(function(i){
+        return '<div class="check-item'+(i.type==='pass'?' done':'')+'">'
+          +'<i class="ti '+i.icon+' '+(i.type==='fail'?'check-fail':i.type==='warn'?'check-warn':'check-pass')+'" style="font-size:16px"></i>'
+          +'<div><div style="font-size:13px;font-weight:500">'+i.label+'</div>'
+          +'<div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">'+i.fix+'</div></div>'
+          +'</div>';
+      }).join('')
+      +'</div>'
+      +'<div class="divider"></div>'
+      +'<div class="flex-row">'
+      +'<button class="btn btn-sm btn-primary" onclick="showToast(\'Pitch message drafted for: '+name+'\')">Write pitch message ↗</button>'
+      +'<button class="btn btn-sm ml-auto" onclick="addTocrm(\''+name+'\',\'Local business\',\'Unknown\')"><i class="ti ti-plus"></i> Add to CRM</button>'
+      +'</div>'
+      +'</div>';
+    r.innerHTML=html;
+  },800);
+}
+
+// ===== CONTACT FORM =====
+// NOTE: Replace YOUR_FORM_ID with your actual Formspree form endpoint
+// Get one free at https://formspree.io/register
+// Example: action="https://formspree.io/f/xnqkvnqz"
+// Or use GetForm (https://getform.io) for a simpler alternative
+
+// ===== MODAL =====
+function showModal(title,html){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalBody').innerHTML=html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+// ===== TOAST =====
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2500);
+}
+
+// ===== INIT =====
+selectTemplate(document.querySelector('.template-item'),0);
+buildChannels();
+runSearch();
+</script>
+
+</body>
+</html>
